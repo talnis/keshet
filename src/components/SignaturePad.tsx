@@ -9,6 +9,25 @@ type Props = {
   onChange: (dataUrl: string | null) => void;
 };
 
+const CSS_HEIGHT = 160;
+
+function prepCtx(canvas: HTMLCanvasElement) {
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return null;
+  const dpr = Math.max(window.devicePixelRatio || 1, 1);
+  const cssWidth = canvas.clientWidth || 520;
+  canvas.width = Math.round(cssWidth * dpr);
+  canvas.height = Math.round(CSS_HEIGHT * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  ctx.strokeStyle = "#111827";
+  ctx.lineWidth = 2.4;
+  // Transparent pixels — must not cover the scanned line/label in the PDF.
+  ctx.clearRect(0, 0, cssWidth, CSS_HEIGHT);
+  return { ctx, cssWidth };
+}
+
 export default function SignaturePad({ label, hint, value, onChange }: Props) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const drawing = useRef(false);
@@ -18,26 +37,15 @@ export default function SignaturePad({ label, hint, value, onChange }: Props) {
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-
-    const dpr = Math.max(window.devicePixelRatio || 1, 1);
-    const cssWidth = canvas.clientWidth || 520;
-    const cssHeight = 160;
-    canvas.width = Math.round(cssWidth * dpr);
-    canvas.height = Math.round(cssHeight * dpr);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.lineCap = "round";
-    ctx.lineJoin = "round";
-    ctx.strokeStyle = "#111827";
-    ctx.lineWidth = 2.4;
-    ctx.fillStyle = "#fbfffd";
-    ctx.fillRect(0, 0, cssWidth, cssHeight);
+    const prepared = prepCtx(canvas);
+    if (!prepared) return;
+    const { ctx, cssWidth } = prepared;
 
     if (value) {
       const img = new Image();
       img.onload = () => {
-        ctx.drawImage(img, 0, 0, cssWidth, cssHeight);
+        ctx.clearRect(0, 0, cssWidth, CSS_HEIGHT);
+        ctx.drawImage(img, 0, 0, cssWidth, CSS_HEIGHT);
         setHasInk(true);
       };
       img.src = value;
@@ -102,9 +110,7 @@ export default function SignaturePad({ label, hint, value, onChange }: Props) {
     const ctx = canvas?.getContext("2d");
     if (!canvas || !ctx) return;
     const cssWidth = canvas.clientWidth || 520;
-    const cssHeight = 160;
-    ctx.fillStyle = "#fbfffd";
-    ctx.fillRect(0, 0, cssWidth, cssHeight);
+    ctx.clearRect(0, 0, cssWidth, CSS_HEIGHT);
     setHasInk(false);
     onChange(null);
   }

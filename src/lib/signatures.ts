@@ -11,20 +11,24 @@ export type SignatureImages = {
   poa: string | null;
 };
 
-/** Left-side חתימה on the waiver signature row. */
+/**
+ * Sit just above the scanned underline — never cover the line or the
+ * «חתימה» label underneath it. pdf-lib y is the image bottom edge.
+ */
 export const WAIVER_SIGNATURE_BOX: SignaturePlacement = {
-  x: 126,
-  y: 232,
-  width: 110,
-  height: 30,
+  // Underline ≈ 251; label sits below it.
+  x: 130,
+  y: 252,
+  width: 100,
+  height: 22,
 };
 
-/** Left-side חתימה on the ייפוי כוח footer row. */
 export const POA_SIGNATURE_BOX: SignaturePlacement = {
-  x: 149,
-  y: 175,
-  width: 78,
-  height: 28,
+  // Underline ≈ 194; label «חתימה» below.
+  x: 152,
+  y: 195,
+  width: 72,
+  height: 20,
 };
 
 export function todayIsoLocal(): string {
