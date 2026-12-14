@@ -27,7 +27,6 @@ const FIELD_COORDS = {
   zip_code: { x: 198, y: 641, maxWidth: 50, size: 9 },
   phone: { x: 126, y: 641, maxWidth: 68, size: 9 },
   hmo_name: { x: 393, y: 352, maxWidth: 42, size: 8 },
-  hmo_branch: { x: 336, y: 352, maxWidth: 36, size: 8 },
   member_number: { x: 233, y: 352, maxWidth: 67, size: 8 },
   institution_name: { x: 126, y: 352, maxWidth: 63, size: 8 },
   doctor_1: { x: 307, y: 322, maxWidth: 68, size: 8 },
@@ -63,7 +62,6 @@ const samples = {
   phone: "050-1234567",
   excluded_institutions: "בית חולים לדוגמה",
   hmo_name: "כללית",
-  hmo_branch: "צפון",
   member_number: "998877",
   institution_name: "מרפאת דוגמה",
   doctor_1: 'ד"ר כהן',
@@ -79,7 +77,7 @@ const samples = {
   witness_name_and_id: "עד לדוגמה 333333333",
   poa_authorized_name: "רחל ישראלי",
   poa_date: "14/12/2026",
-  poa_first_name: "ישראל",
+  poa_first_name: "ישראל ישראלי",
 };
 
 function splitRuns(text) {

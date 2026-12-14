@@ -124,9 +124,8 @@ export async function fillWaiverPdf(values: FormValues): Promise<{
   patchExclusionBlank(page);
 
   // Place filled values (signatures intentionally omitted).
-  // guardianship_case_and_date stays web-only — original Part A has no dedicated blank.
+  // HMO branch is never filled — left blank on the scanned form.
   (Object.keys(FIELD_COORDS) as FormFieldId[]).forEach((id) => {
-    if (id === "guardianship_case_and_date") return;
     if (id === "excluded_institutions") {
       const value = normalizeValue(id, values[id] ?? "");
       if (!value) return;

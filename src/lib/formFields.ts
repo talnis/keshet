@@ -1,7 +1,6 @@
 export type FieldType = "text" | "date" | "long";
 
 export type FormFieldId =
-  | "guardianship_case_and_date"
   | "last_name"
   | "first_name"
   | "id_number"
@@ -13,7 +12,6 @@ export type FormFieldId =
   | "phone"
   | "excluded_institutions"
   | "hmo_name"
-  | "hmo_branch"
   | "member_number"
   | "institution_name"
   | "doctor_1"
@@ -54,7 +52,6 @@ export type FormSection = {
 };
 
 export const EMPTY_VALUES: FormValues = {
-  guardianship_case_and_date: "",
   last_name: "",
   first_name: "",
   id_number: "",
@@ -66,7 +63,6 @@ export const EMPTY_VALUES: FormValues = {
   phone: "",
   excluded_institutions: "",
   hmo_name: "",
-  hmo_branch: "",
   member_number: "",
   institution_name: "",
   doctor_1: "",
@@ -98,12 +94,6 @@ export const FORM_SECTIONS: FormSection[] = [
       "פרטי החתום מטה. במקרה של חסוי — מלאו גם את שדות האפוטרופוס/חסוי בהמשך.",
     columns: 2,
     fields: [
-      {
-        id: "guardianship_case_and_date",
-        label: "מס׳ התיק בו מונה ותאריך המינוי",
-        type: "text",
-        hint: "רלוונטי בעיקר לחסוי / אפוטרופוס",
-      },
       { id: "last_name", label: "שם משפחה", type: "text" },
       { id: "first_name", label: "שם פרטי", type: "text" },
       { id: "id_number", label: "תעודת זהות", type: "text" },
@@ -135,7 +125,6 @@ export const FORM_SECTIONS: FormSection[] = [
     columns: 2,
     fields: [
       { id: "hmo_name", label: 'שם קופ"ח', type: "text" },
-      { id: "hmo_branch", label: "סניף", type: "text" },
       { id: "member_number", label: "מס׳ חבר", type: "text" },
       { id: "institution_name", label: "שם המוסד", type: "text" },
     ],
@@ -210,7 +199,12 @@ export const FORM_SECTIONS: FormSection[] = [
         type: "text",
       },
       { id: "poa_date", label: "תאריך", type: "date" },
-      { id: "poa_first_name", label: "שם פרטי", type: "text" },
+      {
+        id: "poa_first_name",
+        label: "שם פרטי ושם משפחה",
+        type: "text",
+        hint: "במסמך הסופי מופיע בשדה «שם פרטי»",
+      },
     ],
   },
 ];

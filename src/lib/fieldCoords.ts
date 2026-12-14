@@ -13,9 +13,6 @@ export type FieldCoord = {
  * Coordinates measured from the template underlines (pdf-lib origin bottom-left).
  */
 export const FIELD_COORDS: Record<FormFieldId, FieldCoord> = {
-  // Web-only note; not drawn on the scanned Part A (no dedicated blank).
-  guardianship_case_and_date: { x: 124, y: 692, maxWidth: 200, size: 8 },
-
   // Part A identity row (underline ≈ 668.9)
   last_name: { x: 403, y: 671, maxWidth: 72, size: 9 },
   first_name: { x: 312, y: 671, maxWidth: 77, size: 9 },
@@ -32,9 +29,8 @@ export const FIELD_COORDS: Record<FormFieldId, FieldCoord> = {
   // Exclusion write-in (patched line in fillPdf)
   excluded_institutions: { x: 120, y: 382, maxWidth: 340, size: 8 },
 
-  // Part B HMO row (underline ≈ 349.5)
+  // Part B HMO row (underline ≈ 349.5) — branch left blank on purpose
   hmo_name: { x: 393, y: 352, maxWidth: 42, size: 8 },
-  hmo_branch: { x: 336, y: 352, maxWidth: 36, size: 8 },
   member_number: { x: 233, y: 352, maxWidth: 67, size: 8 },
   institution_name: { x: 126, y: 352, maxWidth: 63, size: 8 },
 
@@ -69,5 +65,6 @@ export const FIELD_COORDS: Record<FormFieldId, FieldCoord> = {
 
   // POA footer (underline ≈ 194.0)
   poa_date: { x: 402, y: 196, maxWidth: 72, size: 8 },
+  // HTML label is full name; PDF blank under the scan still says «שם פרטי».
   poa_first_name: { x: 254, y: 196, maxWidth: 139, size: 8 },
 };
