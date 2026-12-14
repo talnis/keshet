@@ -16,19 +16,19 @@ export type SignatureImages = {
  * «חתימה» label underneath it. pdf-lib y is the image bottom edge.
  */
 export const WAIVER_SIGNATURE_BOX: SignaturePlacement = {
-  // Underline ≈ 251; label sits below it.
+  // Underline ≈ 251; label «חתימה» sits below it — keep ink above the rule.
   x: 130,
-  y: 252,
+  y: 253,
   width: 100,
-  height: 22,
+  height: 20,
 };
 
 export const POA_SIGNATURE_BOX: SignaturePlacement = {
   // Underline ≈ 194; label «חתימה» below.
   x: 152,
-  y: 195,
+  y: 196,
   width: 72,
-  height: 20,
+  height: 18,
 };
 
 export function todayIsoLocal(): string {
