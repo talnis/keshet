@@ -11,7 +11,6 @@ import { PDFDocument, rgb } from "pdf-lib";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.join(__dirname, "..");
 const INK = rgb(0.08, 0.1, 0.12);
-const RULE = rgb(0.15, 0.15, 0.15);
 const WHITE = rgb(1, 1, 1);
 const HEBREW_RE = /[\u0590-\u05FF]/;
 const HEBREW_NEUTRAL_RE = /[\s.,\-/\\"׳״'’:;()]/;
@@ -149,27 +148,14 @@ const fonts = {
 const page = pdf.getPages()[0];
 const pageWidth = page.getWidth();
 
+// Keep scanned exclusion sentence; erase only the short same-row blank.
 page.drawRectangle({
-  x: 100,
-  y: 375,
-  width: pageWidth - 200,
-  height: 28,
+  x: 115,
+  y: 385,
+  width: 115,
+  height: 10,
   color: WHITE,
   borderWidth: 0,
-});
-drawMixedRtl(
-  page,
-  fonts.regular,
-  "למרות המידע לעיל לא יחול כתב ויתור סודיות זה על המוסדות הבאים:",
-  pageWidth - 110,
-  392,
-  8,
-);
-page.drawLine({
-  start: { x: 120, y: 380 },
-  end: { x: pageWidth - 120, y: 380 },
-  thickness: 0.85,
-  color: RULE,
 });
 
 for (const [id, value] of Object.entries(samples)) {

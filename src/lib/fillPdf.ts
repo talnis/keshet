@@ -1,6 +1,5 @@
 import fontkit from "@pdf-lib/fontkit";
 import { PDFDocument, rgb, type PDFPage } from "pdf-lib";
-import { EXCLUSION_PREFIX } from "./documentText";
 import { FIELD_COORDS } from "./fieldCoords";
 import {
   downloadFilename,
@@ -9,7 +8,6 @@ import {
 } from "./formFields";
 import { drawMixedRtl, measure, type FontPair } from "./pdfText";
 
-const RULE = rgb(0.15, 0.15, 0.15);
 const WHITE = rgb(1, 1, 1);
 
 type Fonts = { regular: FontPair; bold: FontPair };
@@ -51,35 +49,18 @@ function drawValue(
 }
 
 /**
- * Keep the scanned template. Only open a little room on the exclusion
- * underline — Part A blanks stay on the original scan so intro text is not erased.
+ * Keep the scanned exclusion sentence as-is. Only erase the short leftover
+ * blank on that same row; the full underline beneath it stays for fill-in.
  */
-function patchSpaciousAreas(page: PDFPage, fonts: Fonts) {
-  const pageWidth = page.getWidth();
-
-  // --- Exclusion line: more space after "הבאים" ---
+function patchExclusionBlank(page: PDFPage) {
+  // Short leftover blank on the same row as the scanned exclusion sentence.
   page.drawRectangle({
-    x: 100,
-    y: 375,
-    width: pageWidth - 200,
-    height: 28,
+    x: 115,
+    y: 385,
+    width: 115,
+    height: 10,
     color: WHITE,
     borderWidth: 0,
-  });
-  drawMixedRtl(
-    page,
-    fonts.regular,
-    EXCLUSION_PREFIX,
-    pageWidth - 110,
-    392,
-    8,
-  );
-  // Blank line below the sentence (room to write / fill)
-  page.drawLine({
-    start: { x: 120, y: 380 },
-    end: { x: pageWidth - 120, y: 380 },
-    thickness: 0.85,
-    color: RULE,
   });
 }
 
@@ -131,8 +112,8 @@ export async function fillWaiverPdf(values: FormValues): Promise<{
   const fonts = await loadFonts(pdf);
   const page = pdf.getPages()[0];
 
-  // Preserve original layout; only open spacing where fill lines were too tight
-  patchSpaciousAreas(page, fonts);
+  // Keep scanned exclusion sentence; drop only the short same-row blank.
+  patchExclusionBlank(page);
 
   // Place filled values (signatures intentionally omitted).
   // guardianship_case_and_date stays web-only — original Part A has no dedicated blank.
@@ -143,6 +124,7 @@ export async function fillWaiverPdf(values: FormValues): Promise<{
       if (!value) return;
       let size = 8;
       while (size > 6 && measure(fonts.bold, value, size) > 340) size -= 0.4;
+      // Sit on the full underline beneath the scanned exclusion sentence.
       drawMixedRtl(page, fonts.bold, value, page.getWidth() - 125, 382, size);
       return;
     }
