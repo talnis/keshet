@@ -9,7 +9,9 @@
 /coverage
 /.next/
 /out/
+/offline/site/
 /build
+*.zip
 .DS_Store
 *.pem
 npm-debug.log*

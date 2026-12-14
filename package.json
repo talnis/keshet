@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "local": "npm run build && npx --yes serve out -l 3000"
+    "local": "npm run build && npx --yes serve out -l 3000",
+    "pack:offline": "bash scripts/pack-offline.sh"
   },
   "dependencies": {
     "@fontsource/rubik": "^5.3.1",
