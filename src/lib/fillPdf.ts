@@ -65,21 +65,28 @@ function patchExclusionBlank(page: PDFPage) {
   });
 }
 
+/** Works on Vercel (/) and GitHub Pages (/keshet). */
+function assetUrl(path: string): string {
+  const base = (process.env.NEXT_PUBLIC_BASE_PATH || "").replace(/\/$/, "");
+  const clean = path.replace(/^\//, "");
+  return `${base}/${clean}`;
+}
+
 async function loadFonts(pdf: PDFDocument): Promise<Fonts> {
   const [hebReg, hebBold, latReg, latBold] = await Promise.all([
-    fetch("/fonts/NotoSansHebrew-Regular.ttf").then((r) => {
+    fetch(assetUrl("fonts/NotoSansHebrew-Regular.ttf")).then((r) => {
       if (!r.ok) throw new Error("גופן עברית חסר");
       return r.arrayBuffer();
     }),
-    fetch("/fonts/NotoSansHebrew-Bold.ttf").then((r) => {
+    fetch(assetUrl("fonts/NotoSansHebrew-Bold.ttf")).then((r) => {
       if (!r.ok) throw new Error("גופן עברית Bold חסר");
       return r.arrayBuffer();
     }),
-    fetch("/fonts/NotoSans-Regular.ttf").then((r) => {
+    fetch(assetUrl("fonts/NotoSans-Regular.ttf")).then((r) => {
       if (!r.ok) throw new Error("גופן לטיני חסר");
       return r.arrayBuffer();
     }),
-    fetch("/fonts/NotoSans-Bold.ttf").then((r) => {
+    fetch(assetUrl("fonts/NotoSans-Bold.ttf")).then((r) => {
       if (!r.ok) throw new Error("גופן לטיני Bold חסר");
       return r.arrayBuffer();
     }),
@@ -101,7 +108,7 @@ export async function fillWaiverPdf(values: FormValues): Promise<{
   bytes: Uint8Array;
   filename: string;
 }> {
-  const templateBytes = await fetch("/templates/medical-waiver.pdf").then(
+  const templateBytes = await fetch(assetUrl("templates/medical-waiver.pdf")).then(
     (r) => {
       if (!r.ok) throw new Error("לא ניתן לטעון את תבנית ה‑PDF");
       return r.arrayBuffer();

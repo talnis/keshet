@@ -35,15 +35,21 @@ npm run dev
 
 הדפדפן חוסם טעינת גופנים/תבנית PDF מ־`file://`. לכן צריך את הפקודה `npm run local` (או `npm run dev`) פעם אחת — זה host מקומי בלבד, לא בענן.
 
-## אם הסייבר חוסם Vercel (לעמותה)
+## קישור פשוט לעמותה (בלי להתקין כלום)
 
-שלוש אפשרויות מעשיות:
+אם Vercel חסום — השתמשו ב־**GitHub Pages**:
 
-1. **חבילה אופליין** — `npm run pack:offline` יוצר zip עם הטופס + קבצי הפעלה ל־Mac/Windows (תיקיית `offline/`). אין תלות ב־`*.vercel.app`.
-2. **העלאה לאתר / שרת של העמותה** — להעלות את תוכן `out/` (אחרי `npm run build`) לתיקייה באתר שלהם.
-3. **אירוח אחר** — Cloudflare Pages / Netlify / דומיין של העמותה. הרבה פילטרים חוסמים רק `*.vercel.app`; דומיין עצמאי לעיתים עובר.
+**https://talnis.github.io/keshet/**
 
-הוראות למשתמשי העמותה: `offline/README-עמותה.md`.
+רק לפתוח את הקישור בדפדפן. אין Node, אין התקנות.
+
+(כל push ל־`main` מפרסם גם לשם אוטומטית.)
+
+### חלופות נוספות
+
+1. **העלאה לאתר של העמותה** — תוכן `out/` אחרי `GITHUB_PAGES=0 npm run build`
+2. **Cloudflare Pages / Netlify** — אם גם GitHub Pages חסום
+3. **חבילה אופליין** — `npm run pack:offline` (רק אם ממש חייבים בלי אינטרנט; דורש Python או Node במחשב)
 
 ## GitHub
 
