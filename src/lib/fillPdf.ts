@@ -10,6 +10,7 @@ import { drawMixedRtl, measure, type FontPair } from "./pdfText";
 import {
   POA_SIGNATURE_BOX,
   WAIVER_SIGNATURE_BOX,
+  cropSignatureToInk,
   todayIsoLocal,
   type SignatureImages,
   type SignaturePlacement,
@@ -109,12 +110,6 @@ async function loadFonts(pdf: PDFDocument): Promise<Fonts> {
   };
 }
 
-async function dataUrlToPngBytes(dataUrl: string): Promise<Uint8Array> {
-  const res = await fetch(dataUrl);
-  if (!res.ok) throw new Error("לא ניתן לקרוא את החתימה");
-  return new Uint8Array(await res.arrayBuffer());
-}
-
 async function drawSignature(
   pdf: PDFDocument,
   page: PDFPage,
@@ -122,14 +117,21 @@ async function drawSignature(
   box: SignaturePlacement,
 ) {
   if (!dataUrl) return;
-  const bytes = await dataUrlToPngBytes(dataUrl);
-  const image = await pdf.embedPng(bytes);
-  page.drawImage(image, {
-    x: box.x,
-    y: box.y,
-    width: box.width,
-    height: box.height,
-  });
+  const cropped = await cropSignatureToInk(dataUrl);
+  if (!cropped) return;
+
+  const image = await pdf.embedPng(cropped.bytes);
+  const aspect = cropped.width / Math.max(cropped.height, 1);
+  let drawW = box.maxWidth;
+  let drawH = drawW / aspect;
+  if (drawH > box.maxHeight) {
+    drawH = box.maxHeight;
+    drawW = drawH * aspect;
+  }
+  // Right-align within the blank (RTL form); sit on the underline.
+  const x = box.x + box.maxWidth - drawW;
+  const y = box.lineY + 1;
+  page.drawImage(image, { x, y, width: drawW, height: drawH });
 }
 
 function withTodayDates(values: FormValues): FormValues {

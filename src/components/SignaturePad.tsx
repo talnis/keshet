@@ -9,7 +9,8 @@ type Props = {
   onChange: (dataUrl: string | null) => void;
 };
 
-const CSS_HEIGHT = 160;
+/** Shorter pad — draw near the guide line at the bottom. */
+const CSS_HEIGHT = 110;
 
 function prepCtx(canvas: HTMLCanvasElement) {
   const ctx = canvas.getContext("2d");
