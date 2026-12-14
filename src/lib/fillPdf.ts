@@ -54,11 +54,12 @@ function drawValue(
  */
 function patchExclusionBlank(page: PDFPage) {
   // Short leftover blank on the same row as the scanned exclusion sentence.
+  // Stop before ~220 so "הבאים" on the scan is not clipped.
   page.drawRectangle({
-    x: 115,
-    y: 385,
-    width: 115,
-    height: 10,
+    x: 120,
+    y: 386,
+    width: 95,
+    height: 8,
     color: WHITE,
     borderWidth: 0,
   });

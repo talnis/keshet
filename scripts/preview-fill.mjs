@@ -150,10 +150,10 @@ const pageWidth = page.getWidth();
 
 // Keep scanned exclusion sentence; erase only the short same-row blank.
 page.drawRectangle({
-  x: 115,
-  y: 385,
-  width: 115,
-  height: 10,
+  x: 120,
+  y: 386,
+  width: 95,
+  height: 8,
   color: WHITE,
   borderWidth: 0,
 });
