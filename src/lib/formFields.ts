@@ -174,12 +174,11 @@ export const FORM_SECTIONS: FormSection[] = [
   },
   {
     id: "part-b-sign",
-    title: "תאריך ועד לחתימה",
+    title: "עד לחתימה וחתימה",
     description:
-      "שורות החתימה ב‑PDF יישארו ריקות — להדפסה וחתימה ידנית.",
+      "התאריך יתמלא אוטומטית להיום. חתמו בעכבר או באצבע בשדה החתימה.",
     columns: 2,
     fields: [
-      { id: "waiver_date", label: "תאריך", type: "date" },
       {
         id: "witness_name_and_id",
         label: "עד לחתימה ומס׳ ת.ז.",
@@ -190,7 +189,8 @@ export const FORM_SECTIONS: FormSection[] = [
   {
     id: "poa",
     title: "ייפוי כוח",
-    description: "הריני מייפה את כוחו של האדם שלהלן לקבל את המידע המפורט בטופס.",
+    description:
+      "הריני מייפה את כוחו של האדם שלהלן לקבל את המידע המפורט בטופס. התאריך יתמלא אוטומטית להיום.",
     columns: 2,
     fields: [
       {
@@ -198,7 +198,6 @@ export const FORM_SECTIONS: FormSection[] = [
         label: "מייפה את כוחו של",
         type: "text",
       },
-      { id: "poa_date", label: "תאריך", type: "date" },
       {
         id: "poa_first_name",
         label: "שם פרטי ושם משפחה",

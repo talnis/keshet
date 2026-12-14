@@ -7,6 +7,13 @@ import {
   type FormValues,
 } from "./formFields";
 import { drawMixedRtl, measure, type FontPair } from "./pdfText";
+import {
+  POA_SIGNATURE_BOX,
+  WAIVER_SIGNATURE_BOX,
+  todayIsoLocal,
+  type SignatureImages,
+  type SignaturePlacement,
+} from "./signatures";
 
 const WHITE = rgb(1, 1, 1);
 
@@ -53,8 +60,6 @@ function drawValue(
  * blank on that same row; the full underline beneath it stays for fill-in.
  */
 function patchExclusionBlank(page: PDFPage) {
-  // Short leftover blank on the same row as the scanned exclusion sentence.
-  // Stop before ~220 so "הבאים" on the scan is not clipped.
   page.drawRectangle({
     x: 120,
     y: 386,
@@ -104,10 +109,46 @@ async function loadFonts(pdf: PDFDocument): Promise<Fonts> {
   };
 }
 
-export async function fillWaiverPdf(values: FormValues): Promise<{
+async function dataUrlToPngBytes(dataUrl: string): Promise<Uint8Array> {
+  const res = await fetch(dataUrl);
+  if (!res.ok) throw new Error("לא ניתן לקרוא את החתימה");
+  return new Uint8Array(await res.arrayBuffer());
+}
+
+async function drawSignature(
+  pdf: PDFDocument,
+  page: PDFPage,
+  dataUrl: string | null,
+  box: SignaturePlacement,
+) {
+  if (!dataUrl) return;
+  const bytes = await dataUrlToPngBytes(dataUrl);
+  const image = await pdf.embedPng(bytes);
+  page.drawImage(image, {
+    x: box.x,
+    y: box.y,
+    width: box.width,
+    height: box.height,
+  });
+}
+
+function withTodayDates(values: FormValues): FormValues {
+  const today = todayIsoLocal();
+  return {
+    ...values,
+    waiver_date: today,
+    poa_date: today,
+  };
+}
+
+export async function fillWaiverPdf(
+  values: FormValues,
+  signatures: SignatureImages = { waiver: null, poa: null },
+): Promise<{
   bytes: Uint8Array;
   filename: string;
 }> {
+  const filled = withTodayDates(values);
   const templateBytes = await fetch(assetUrl("templates/medical-waiver.pdf")).then(
     (r) => {
       if (!r.ok) throw new Error("לא ניתן לטעון את תבנית ה‑PDF");
@@ -120,26 +161,25 @@ export async function fillWaiverPdf(values: FormValues): Promise<{
   const fonts = await loadFonts(pdf);
   const page = pdf.getPages()[0];
 
-  // Keep scanned exclusion sentence; drop only the short same-row blank.
   patchExclusionBlank(page);
 
-  // Place filled values (signatures intentionally omitted).
-  // HMO branch is never filled — left blank on the scanned form.
   (Object.keys(FIELD_COORDS) as FormFieldId[]).forEach((id) => {
     if (id === "excluded_institutions") {
-      const value = normalizeValue(id, values[id] ?? "");
+      const value = normalizeValue(id, filled[id] ?? "");
       if (!value) return;
       let size = 8;
       while (size > 6 && measure(fonts.bold, value, size) > 340) size -= 0.4;
-      // Sit on the full underline beneath the scanned exclusion sentence.
       drawMixedRtl(page, fonts.bold, value, page.getWidth() - 125, 382, size);
       return;
     }
-    drawValue(page, fonts, id, values[id] ?? "");
+    drawValue(page, fonts, id, filled[id] ?? "");
   });
 
+  await drawSignature(pdf, page, signatures.waiver, WAIVER_SIGNATURE_BOX);
+  await drawSignature(pdf, page, signatures.poa, POA_SIGNATURE_BOX);
+
   const bytes = await pdf.save();
-  return { bytes, filename: downloadFilename(values) };
+  return { bytes, filename: downloadFilename(filled) };
 }
 
 export function triggerDownload(bytes: Uint8Array, filename: string) {

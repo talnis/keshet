@@ -8,11 +8,16 @@ import {
   type FormValues,
 } from "@/lib/formFields";
 import { fillWaiverPdf, triggerDownload } from "@/lib/fillPdf";
+import { todayDisplayLocal } from "@/lib/signatures";
+import SignaturePad from "./SignaturePad";
 
 export default function WaiverForm() {
   const [values, setValues] = useState<FormValues>(EMPTY_VALUES);
+  const [waiverSig, setWaiverSig] = useState<string | null>(null);
+  const [poaSig, setPoaSig] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const todayLabel = todayDisplayLocal();
 
   function update(id: FormFieldId, value: string) {
     setValues((prev) => ({ ...prev, [id]: value }));
@@ -22,7 +27,10 @@ export default function WaiverForm() {
     setBusy(true);
     setError(null);
     try {
-      const { bytes, filename } = await fillWaiverPdf(values);
+      const { bytes, filename } = await fillWaiverPdf(values, {
+        waiver: waiverSig,
+        poa: poaSig,
+      });
       triggerDownload(bytes, filename);
     } catch (e) {
       setError(e instanceof Error ? e.message : "שגיאה ביצירת ה‑PDF");
@@ -37,8 +45,8 @@ export default function WaiverForm() {
         <p className="eyebrow">מרכז יום צהלון</p>
         <h1>טופס בקשת מידע רפואי וויתור סודיות</h1>
         <p className="lede">
-          מלאו את השדות בטופס המרווח למטה, לחצו על הורדה, והדפיסו לחתימה ידנית.
-          שורות החתימה ב‑PDF נשארות ריקות במכוון.
+          מלאו את השדות, חתמו בעכבר או באצבע, והורידו PDF. התאריך מתמלא
+          אוטומטית להיום ({todayLabel}).
         </p>
       </header>
 
@@ -71,16 +79,32 @@ export default function WaiverForm() {
                     />
                   ) : (
                     <input
-                      type={field.type === "date" ? "date" : "text"}
+                      type="text"
                       value={values[field.id]}
                       onChange={(e) => update(field.id, e.target.value)}
-                      dir={field.type === "date" ? "ltr" : "rtl"}
+                      dir="rtl"
                     />
                   )}
                   {field.hint ? <span className="hint">{field.hint}</span> : null}
                 </label>
               ))}
             </div>
+
+            {section.id === "part-b-sign" ? (
+              <SignaturePad
+                label="חתימה (במקרה של חסוי — חתימת אפוטרופוס)"
+                value={waiverSig}
+                onChange={setWaiverSig}
+              />
+            ) : null}
+
+            {section.id === "poa" ? (
+              <SignaturePad
+                label="חתימה — ייפוי כוח"
+                value={poaSig}
+                onChange={setPoaSig}
+              />
+            ) : null}
           </section>
         ))}
 
@@ -90,9 +114,8 @@ export default function WaiverForm() {
           </button>
           {error ? <p className="error">{error}</p> : null}
           <p className="footnote">
-            ה‑PDF מבוסס על התבנית המקורית (אותו מבנה). רווח נוסף רק מעל שורות
-            המילוי בחלק א׳ ובשורת החריגים. שם הקובץ: שם פרטי + שם משפחה. חתימות
-            נשארות ריקות. הנתונים לא נשמרים בשרת.
+            ה‑PDF מבוסס על התבנית המקורית. תאריכים = היום. חתימות מצוירות נכנסות
+            למסמך. שם הקובץ: שם פרטי + שם משפחה. הנתונים לא נשמרים בשרת.
           </p>
         </div>
       </form>
