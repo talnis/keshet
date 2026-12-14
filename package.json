@@ -6,7 +6,8 @@
     "dev": "next dev --turbopack",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "local": "npm run build && npx --yes serve out -l 3000"
   },
   "dependencies": {
     "@fontsource/rubik": "^5.3.1",

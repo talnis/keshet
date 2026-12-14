@@ -11,27 +11,42 @@
 - כל בלוקי חסוי / עד / ייפוי כוח מוצגים תמיד
 - טופס מרווח בממשק (לא צפוף כמו בשורות ה‑PDF)
 
-## פיתוח מקומי
+## הרצה מקומית (בלי Vercel / בלי host בענן)
+
+צריך רק [Node.js](https://nodejs.org/) מותקן במחשב (LTS).
 
 ```bash
+git clone https://github.com/talnis/keshet.git
+cd keshet
 npm install
+npm run local
+```
+
+נפתח שרת קטן מקומי ב־[http://localhost:3000](http://localhost:3000).  
+הכל רץ אצלך במחשב — אין תלות ב־Vercel. ה‑PDF עדיין נוצר בדפדפן ונשמר לקובץ מקומי.
+
+### פיתוח יומיומי
+
+```bash
 npm run dev
 ```
 
-פתחו [http://localhost:3000](http://localhost:3000).
+### למה לא פשוט לפתוח קובץ HTML בלחיצה כפולה?
+
+הדפדפן חוסם טעינת גופנים/תבנית PDF מ־`file://`. לכן צריך את הפקודה `npm run local` (או `npm run dev`) פעם אחת — זה host מקומי בלבד, לא בענן.
 
 ## GitHub
 
-ריפו: [`talnis/keshet`](https://github.com/talnis/keshet) (פרטי).
+ריפו: [`talnis/keshet`](https://github.com/talnis/keshet).
 
-## פריסה ל‑Vercel
+## פריסה ל‑Vercel (אופציונלי)
 
 1. היכנסו ל־[vercel.com/new](https://vercel.com/new)
 2. Import את הריפו `talnis/keshet`
-3. Framework: Next.js (ברירת מחדל) — ללא משתני סביבה
+3. Framework: Next.js — ללא משתני סביבה
 4. Deploy
 
-אחרי החיבור, כל push ל־`main` יפרס גרסה חדשה.
+הפרויקט מיוצא כאתר סטטי (`output: "export"`), כך שגם Vercel וגם `npm run local` עובדים.
 
 ## הערות טכניות
 
