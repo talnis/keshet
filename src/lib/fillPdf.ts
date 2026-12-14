@@ -9,7 +9,6 @@ import {
 } from "./formFields";
 import { drawMixedRtl, measure, type FontPair } from "./pdfText";
 
-const MUTED = rgb(0.25, 0.28, 0.3);
 const RULE = rgb(0.15, 0.15, 0.15);
 const WHITE = rgb(1, 1, 1);
 
@@ -51,86 +50,12 @@ function drawValue(
   );
 }
 
-/** Line + centered label underneath (matches original form style). */
-function drawBlank(
-  page: PDFPage,
-  fonts: Fonts,
-  label: string,
-  x: number,
-  width: number,
-  yLine: number,
-) {
-  page.drawLine({
-    start: { x, y: yLine },
-    end: { x: x + width, y: yLine },
-    thickness: 0.85,
-    color: RULE,
-  });
-  const lw = measure(fonts.regular, label, 7.5);
-  drawMixedRtl(
-    page,
-    fonts.regular,
-    label,
-    x + (width + lw) / 2,
-    yLine - 11,
-    7.5,
-    MUTED,
-  );
-}
-
-function drawRow(
-  page: PDFPage,
-  fonts: Fonts,
-  items: { label: string; x: number; width: number }[],
-  yLine: number,
-) {
-  for (const item of items) {
-    drawBlank(page, fonts, item.label, item.x, item.width, yLine);
-  }
-}
-
 /**
- * Keep the scanned template. Only rewrite the cramped Part A field band
- * and the exclusion underline so there is room to place filled text.
+ * Keep the scanned template. Only open a little room on the exclusion
+ * underline — Part A blanks stay on the original scan so intro text is not erased.
  */
 function patchSpaciousAreas(page: PDFPage, fonts: Fonts) {
   const pageWidth = page.getWidth();
-
-  // --- Part A identity + address: white out cramped lines, redraw with gap ---
-  page.drawRectangle({
-    x: 95,
-    y: 608,
-    width: pageWidth - 190,
-    height: 100,
-    color: WHITE,
-    borderWidth: 0,
-  });
-
-  // Extra air under the intro paragraph before the first field row
-  drawRow(
-    page,
-    fonts,
-    [
-      { label: "שם משפחה", x: 400, width: 100 },
-      { label: "שם פרטי", x: 310, width: 85 },
-      { label: "תעודת זהות", x: 215, width: 90 },
-      { label: "שם האב", x: 120, width: 90 },
-    ],
-    665,
-  );
-
-  drawRow(
-    page,
-    fonts,
-    [
-      { label: "רחוב", x: 400, width: 100 },
-      { label: "מספר", x: 335, width: 58 },
-      { label: "עיר", x: 268, width: 60 },
-      { label: "מיקוד", x: 198, width: 62 },
-      { label: "טלפון", x: 120, width: 70 },
-    ],
-    633,
-  );
 
   // --- Exclusion line: more space after "הבאים" ---
   page.drawRectangle({

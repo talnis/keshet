@@ -1,5 +1,5 @@
 /**
- * Preview: original template + spacious Part A / exclusion patches + sample fills.
+ * Preview: original template + exclusion patch + sample fills.
  * Run: node scripts/preview-fill.mjs
  */
 import fs from "node:fs";
@@ -11,10 +11,46 @@ import { PDFDocument, rgb } from "pdf-lib";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.join(__dirname, "..");
 const INK = rgb(0.08, 0.1, 0.12);
-const MUTED = rgb(0.25, 0.28, 0.3);
 const RULE = rgb(0.15, 0.15, 0.15);
 const WHITE = rgb(1, 1, 1);
 const HEBREW_RE = /[\u0590-\u05FF]/;
+const HEBREW_NEUTRAL_RE = /[\s.,\-/\\"׳״'’:;()]/;
+
+/** Mirrors src/lib/fieldCoords.ts */
+const FIELD_COORDS = {
+  last_name: { x: 403, y: 671, maxWidth: 72, size: 9 },
+  first_name: { x: 312, y: 671, maxWidth: 77, size: 9 },
+  id_number: { x: 213, y: 671, maxWidth: 87, size: 9 },
+  father_name: { x: 126, y: 671, maxWidth: 78, size: 9 },
+  street: { x: 367, y: 641, maxWidth: 108, size: 9 },
+  house_number: { x: 327, y: 641, maxWidth: 31, size: 9 },
+  city: { x: 256, y: 641, maxWidth: 62, size: 9 },
+  zip_code: { x: 198, y: 641, maxWidth: 50, size: 9 },
+  phone: { x: 126, y: 641, maxWidth: 68, size: 9 },
+  hmo_name: { x: 393, y: 352, maxWidth: 42, size: 8 },
+  hmo_branch: { x: 336, y: 352, maxWidth: 36, size: 8 },
+  member_number: { x: 233, y: 352, maxWidth: 67, size: 8 },
+  institution_name: { x: 126, y: 352, maxWidth: 63, size: 8 },
+  doctor_1: { x: 307, y: 322, maxWidth: 68, size: 8 },
+  doctor_2: { x: 223, y: 322, maxWidth: 73, size: 8 },
+  doctor_3: { x: 307, y: 312, maxWidth: 68, size: 8 },
+  doctor_4: { x: 223, y: 312, maxWidth: 73, size: 8 },
+  lab_or_institute_1: { x: 307, y: 302, maxWidth: 68, size: 8 },
+  lab_or_institute_2: { x: 223, y: 302, maxWidth: 73, size: 8 },
+  lab_or_institute_3: { x: 307, y: 292, maxWidth: 68, size: 8 },
+  lab_or_institute_4: { x: 223, y: 292, maxWidth: 73, size: 8 },
+  idf_personal_number: { x: 334, y: 273, maxWidth: 78, size: 8 },
+  previous_hmo_name: { x: 191, y: 273, maxWidth: 72, size: 8 },
+  ward_mother_name: { x: 338, y: 263, maxWidth: 36, size: 8 },
+  ward_mother_id: { x: 267, y: 263, maxWidth: 51, size: 8 },
+  ward_father_name: { x: 190, y: 263, maxWidth: 42, size: 8 },
+  ward_father_id: { x: 124, y: 263, maxWidth: 47, size: 8 },
+  waiver_date: { x: 402, y: 253, maxWidth: 72, size: 8 },
+  witness_name_and_id: { x: 250, y: 253, maxWidth: 140, size: 8 },
+  poa_authorized_name: { x: 264, y: 206, maxWidth: 113, size: 9 },
+  poa_date: { x: 402, y: 196, maxWidth: 72, size: 8 },
+  poa_first_name: { x: 254, y: 196, maxWidth: 139, size: 8 },
+};
 
 const samples = {
   last_name: "ישראלי",
@@ -34,6 +70,12 @@ const samples = {
   doctor_1: 'ד"ר כהן',
   doctor_2: 'ד"ר לוי',
   lab_or_institute_1: "מכון דימות",
+  idf_personal_number: "1234567",
+  previous_hmo_name: "מכבי",
+  ward_mother_name: "שרה",
+  ward_mother_id: "111",
+  ward_father_name: "דוד",
+  ward_father_id: "222",
   waiver_date: "14/12/2026",
   witness_name_and_id: "עד לדוגמה 333333333",
   poa_authorized_name: "רחל ישראלי",
@@ -42,9 +84,16 @@ const samples = {
 };
 
 function splitRuns(text) {
+  const chars = [...text];
   const runs = [];
-  for (const ch of text) {
-    const hebrew = HEBREW_RE.test(ch);
+  for (let i = 0; i < chars.length; i++) {
+    const ch = chars[i];
+    let hebrew = HEBREW_RE.test(ch);
+    if (!hebrew && HEBREW_NEUTRAL_RE.test(ch)) {
+      const prev = runs[runs.length - 1];
+      const nextHeb = chars.slice(i + 1).some((c) => HEBREW_RE.test(c));
+      if (prev?.hebrew || nextHeb) hebrew = true;
+    }
     const last = runs[runs.length - 1];
     if (last && last.hebrew === hebrew) last.text += ch;
     else runs.push({ text: ch, hebrew });
@@ -71,20 +120,14 @@ function drawMixedAt(page, fonts, text, x, y, size, color = INK) {
 function drawMixedRtl(page, fonts, text, xRight, y, size, color = INK) {
   drawMixedAt(page, fonts, text, xRight - measure(fonts, text, size), y, size, color);
 }
-function drawBlank(page, fonts, label, x, width, yLine) {
-  page.drawLine({
-    start: { x, y: yLine },
-    end: { x: x + width, y: yLine },
-    thickness: 0.85,
-    color: RULE,
-  });
-  const lw = measure(fonts.regular, label, 7.5);
-  drawMixedRtl(page, fonts.regular, label, x + (width + lw) / 2, yLine - 11, 7.5, MUTED);
-}
-function drawValue(page, fonts, value, x, maxWidth, y, size = 9) {
+function drawValue(page, fonts, id, value) {
   if (!value) return;
-  while (size > 6.5 && measure(fonts.bold, value, size) > maxWidth - 2) size -= 0.4;
-  drawMixedRtl(page, fonts.bold, value, x + maxWidth - 1, y, size);
+  const coord = FIELD_COORDS[id];
+  let size = coord.size ?? 9;
+  while (size > 6.5 && measure(fonts.bold, value, size) > coord.maxWidth - 2) {
+    size -= 0.4;
+  }
+  drawMixedRtl(page, fonts.bold, value, coord.x + coord.maxWidth - 1, coord.y, size);
 }
 
 const pdf = await PDFDocument.load(
@@ -105,28 +148,6 @@ const fonts = {
 };
 const page = pdf.getPages()[0];
 const pageWidth = page.getWidth();
-
-page.drawRectangle({
-  x: 95,
-  y: 608,
-  width: pageWidth - 190,
-  height: 100,
-  color: WHITE,
-  borderWidth: 0,
-});
-[
-  ["שם משפחה", 400, 100],
-  ["שם פרטי", 310, 85],
-  ["תעודת זהות", 215, 90],
-  ["שם האב", 120, 90],
-].forEach(([label, x, w]) => drawBlank(page, fonts, label, x, w, 665));
-[
-  ["רחוב", 400, 100],
-  ["מספר", 335, 58],
-  ["עיר", 268, 60],
-  ["מיקוד", 198, 62],
-  ["טלפון", 120, 70],
-].forEach(([label, x, w]) => drawBlank(page, fonts, label, x, w, 633));
 
 page.drawRectangle({
   x: 100,
@@ -151,28 +172,13 @@ page.drawLine({
   color: RULE,
 });
 
-drawValue(page, fonts, samples.last_name, 400, 100, 668);
-drawValue(page, fonts, samples.first_name, 310, 85, 668);
-drawValue(page, fonts, samples.id_number, 215, 90, 668);
-drawValue(page, fonts, samples.father_name, 120, 90, 668);
-drawValue(page, fonts, samples.street, 400, 100, 636);
-drawValue(page, fonts, samples.house_number, 335, 58, 636);
-drawValue(page, fonts, samples.city, 268, 60, 636);
-drawValue(page, fonts, samples.zip_code, 198, 62, 636);
-drawValue(page, fonts, samples.phone, 120, 70, 636);
-drawMixedRtl(page, fonts.bold, samples.excluded_institutions, pageWidth - 125, 382, 8);
-drawValue(page, fonts, samples.hmo_name, 420, 70, 348);
-drawValue(page, fonts, samples.hmo_branch, 350, 55, 348);
-drawValue(page, fonts, samples.member_number, 265, 70, 348);
-drawValue(page, fonts, samples.institution_name, 125, 120, 348);
-drawValue(page, fonts, samples.doctor_1, 310, 95, 318);
-drawValue(page, fonts, samples.doctor_2, 175, 110, 318);
-drawValue(page, fonts, samples.lab_or_institute_1, 310, 95, 278);
-drawValue(page, fonts, samples.waiver_date, 415, 80, 200);
-drawValue(page, fonts, samples.witness_name_and_id, 250, 150, 200);
-drawValue(page, fonts, samples.poa_authorized_name, 210, 160, 155);
-drawValue(page, fonts, samples.poa_date, 415, 80, 130);
-drawValue(page, fonts, samples.poa_first_name, 285, 110, 130);
+for (const [id, value] of Object.entries(samples)) {
+  if (id === "excluded_institutions") {
+    drawMixedRtl(page, fonts.bold, value, pageWidth - 125, 382, 8);
+    continue;
+  }
+  drawValue(page, fonts, id, value);
+}
 
 const out = "/tmp/keshet-template-preview.pdf";
 fs.writeFileSync(out, await pdf.save());

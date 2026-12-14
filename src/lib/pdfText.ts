@@ -6,17 +6,31 @@ export type FontPair = {
 };
 
 const HEBREW_RE = /[\u0590-\u05FF]/;
+/** Spaces/punct between Hebrew words must stay in the Hebrew run or word order flips. */
+const HEBREW_NEUTRAL_RE = /[\s.,\-/\\"׳״'’:;()]/;
 export const INK = rgb(0.08, 0.1, 0.12);
 
 function isHebrewChar(ch: string): boolean {
   return HEBREW_RE.test(ch);
 }
 
+function isHebrewNeutral(ch: string): boolean {
+  return HEBREW_NEUTRAL_RE.test(ch);
+}
+
 /** Split into runs of Hebrew vs Latin/other for dual-font drawing. */
 export function splitRuns(text: string): { text: string; hebrew: boolean }[] {
+  const chars = [...text];
   const runs: { text: string; hebrew: boolean }[] = [];
-  for (const ch of text) {
-    const hebrew = isHebrewChar(ch);
+  for (let i = 0; i < chars.length; i++) {
+    const ch = chars[i];
+    let hebrew = isHebrewChar(ch);
+    if (!hebrew && isHebrewNeutral(ch)) {
+      const prev = runs[runs.length - 1];
+      const nextHeb = chars.slice(i + 1).some(isHebrewChar);
+      // Keep neutrals inside a Hebrew phrase so "תל אביב" / 'ד"ר כהן' stay one RTL run.
+      if (prev?.hebrew || nextHeb) hebrew = true;
+    }
     const last = runs[runs.length - 1];
     if (last && last.hebrew === hebrew) last.text += ch;
     else runs.push({ text: ch, hebrew });
